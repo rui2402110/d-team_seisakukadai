@@ -39,7 +39,7 @@ def communityCreateView(request):
         return JsonResponse({"error": "invalid_json"}, status=400)
     name=body.get("name")
     target=body.get("target")
-    detail=body.get("deteil","")
+    detail=body.get("detail","")
     icon_url=body.get("icon_url")
     
     with transaction.atomic():
