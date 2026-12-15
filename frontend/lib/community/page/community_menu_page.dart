@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'community_create_page.dart';
+import 'community_join_page.dart';
 
 import '../repository/community_repository.dart';
 import 'community_detail_page.dart';
@@ -132,6 +133,18 @@ class _CommunityMenuPageState
         builder: (_) => CommunityDetailPage(communityId: community.id),
       ),
     );
+  }
+
+  /// コミュニティ参加画面へ遷移し、戻ったら一覧を更新する
+  Future<void> _openJoinPage() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const CommunityJoinPage(),
+      ),
+    );
+
+    if (!mounted) return;
+    await _loadCommunities();
   }
 
   /// メニューカード
@@ -429,11 +442,7 @@ class _CommunityMenuPageState
                                 title: 'コミュニティ参加',
                                 description:
                                     '新しいコミュニティを探して参加する',
-                                onTap: () =>
-                                    Navigator.of(context)
-                                        .pushNamed(
-                                  '/community/search',
-                                ),
+                                onTap: _openJoinPage,
                               ),
                               _menuCard(
                                 icon:

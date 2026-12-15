@@ -115,4 +115,47 @@ class CommunityRepository {
 
     return _decodeResponse(response);
   }
+
+  /// ログイン中ユーザーがまだ参加していないコミュニティ一覧を取得
+  Future<Map<String, dynamic>> getCommunityMenuJoin() async {
+    final token = await _getToken();
+    final response = await http.get(
+      Uri.parse('${ApiClient.baseUrl}/community/communitymenujoin/'),
+      headers: ApiClient.headers(token),
+    );
+    if (response.statusCode != 200) {
+      throw ApiException(_joinError(response, '参加可能なコミュニティの取得に失敗しました'));
+    }
+    return _decodeResponse(response);
+  }
+
+  /// コミュニティに参加（Django側はPOSTのみ受け付ける）
+  Future<Map<String, dynamic>> joinCommunity(int id) async {
+    final token = await _getToken();
+    final response = await http.post(
+      Uri.parse('${ApiClient.baseUrl}/community/communityjoin/$id/'),
+      headers: ApiClient.headers(token),
+    );
+    if (response.statusCode != 200) {
+      throw ApiException(_joinError(response, 'コミュニティ参加に失敗しました'));
+    }
+    return _decodeResponse(response);
+  }
+
+  // 添付Repositoryのメソッド名との互換性を維持する
+  // ignore: non_constant_identifier_names
+  Future<Map<String, dynamic>> CommunityJoin(int id) => joinCommunity(id);
+
+  String _joinError(http.Response response, String fallback) {
+    if (response.statusCode == 401) {
+      return '認証に失敗しました。もう一度ログインしてください';
+    }
+    try {
+      final error = _decodeResponse(response)['error'];
+      if (error is String && error.isNotEmpty) return error;
+    } catch (_) {
+      // JSONではないエラーレスポンスの場合は共通メッセージを使う
+    }
+    return '$fallback (${response.statusCode})';
+  }
 }
